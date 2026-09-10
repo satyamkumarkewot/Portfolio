@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initCustomCursor();
     initMagneticButtons();
     initBackToTop();
+    initProjectButtons();
 });
 
 // Window load listener for loading screen with fallback
@@ -554,4 +555,98 @@ function initBackToTop() {
             behavior: 'smooth'
         });
     });
+}
+
+/* ==========================================================================
+   PROJECTS DATA & BUTTON HANDLER
+   ========================================================================== */
+// Centralized project data. Populate actual URLs when available.
+// If github or liveDemo is empty (""), the button remains disabled without "#".
+const projectsData = [
+    {
+        id: "hotel-management",
+        title: "Hotel Management System",
+        github: "",
+        liveDemo: ""
+    },
+    {
+        id: "resume-analyzer",
+        title: "AI Resume Analyzer",
+        github: "",
+        liveDemo: ""
+    },
+    {
+        id: "ecommerce",
+        title: "E-Commerce Website",
+        github: "",
+        liveDemo: ""
+    },
+    {
+        id: "portfolio",
+        title: "Personal Portfolio Website",
+        github: "",
+        liveDemo: ""
+    }
+];
+
+function initProjectButtons() {
+    const cardWrappers = document.querySelectorAll('.project-card-wrapper');
+    
+    cardWrappers.forEach((wrapper, index) => {
+        const projectId = wrapper.getAttribute('data-project-id');
+        const project = projectsData.find(p => p.id === projectId) || projectsData[index];
+        if (!project) return;
+
+        const ghBtn = wrapper.querySelector('[data-btn-type="github"]') || wrapper.querySelectorAll('.proj-btn')[0];
+        const liveBtn = wrapper.querySelector('[data-btn-type="livedemo"]') || wrapper.querySelectorAll('.proj-btn')[1];
+
+        // Configure GitHub Button
+        if (ghBtn) {
+            const githubUrl = project.github || ghBtn.getAttribute('href');
+            if (githubUrl && githubUrl !== '#' && githubUrl.trim() !== '') {
+                ghBtn.setAttribute('href', githubUrl);
+                ghBtn.setAttribute('target', '_blank');
+                ghBtn.setAttribute('rel', 'noopener noreferrer');
+                ghBtn.classList.remove('disabled-btn');
+                ghBtn.removeAttribute('aria-disabled');
+                ghBtn.removeAttribute('tabindex');
+            } else {
+                ghBtn.removeAttribute('href');
+                ghBtn.removeAttribute('target');
+                ghBtn.removeAttribute('rel');
+                ghBtn.classList.add('disabled-btn');
+                ghBtn.setAttribute('aria-disabled', 'true');
+                ghBtn.setAttribute('tabindex', '-1');
+            }
+        }
+
+        // Configure Live Demo Button
+        if (liveBtn) {
+            const liveUrl = project.liveDemo || liveBtn.getAttribute('href');
+            if (liveUrl && liveUrl !== '#' && liveUrl.trim() !== '') {
+                liveBtn.setAttribute('href', liveUrl);
+                liveBtn.setAttribute('target', '_blank');
+                liveBtn.setAttribute('rel', 'noopener noreferrer');
+                liveBtn.classList.remove('disabled-btn');
+                liveBtn.removeAttribute('aria-disabled');
+                liveBtn.removeAttribute('tabindex');
+            } else {
+                liveBtn.removeAttribute('href');
+                liveBtn.removeAttribute('target');
+                liveBtn.removeAttribute('rel');
+                liveBtn.classList.add('disabled-btn');
+                liveBtn.setAttribute('aria-disabled', 'true');
+                liveBtn.setAttribute('tabindex', '-1');
+            }
+        }
+    });
+
+    // Prevent navigation for disabled buttons across desktop and mobile
+    document.addEventListener('click', (e) => {
+        const disabledBtn = e.target.closest('.disabled-btn, [aria-disabled="true"]');
+        if (disabledBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    }, true);
 }
