@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initMagneticButtons();
     initBackToTop();
     initProjectButtons();
+    initExperienceCertificates();
 });
 
 // Window load listener for loading screen with fallback
@@ -649,4 +650,46 @@ function initProjectButtons() {
             e.stopPropagation();
         }
     }, true);
+}
+
+/* ==========================================================================
+   EXPERIENCE CERTIFICATES HANDLER
+   ========================================================================== */
+// Centralized internship certificate links. Populate actual file paths or URLs when available.
+// If url is empty (""), the certificate card remains non-clickable.
+const experienceCertificatesData = {
+    "yuva-intern": "",
+    "eisystems": "",
+    "vault-of-codes": ""
+};
+
+function initExperienceCertificates() {
+    const certContainers = document.querySelectorAll('.exp-certificate-card[data-cert-id]');
+
+    certContainers.forEach(container => {
+        const certId = container.getAttribute('data-cert-id');
+        const attrUrl = container.getAttribute('data-cert-url') || '';
+        const mappedUrl = experienceCertificatesData[certId] || '';
+        const certUrl = (mappedUrl || attrUrl).trim();
+        const inner = container.querySelector('.cert-card-inner');
+
+        if (!inner || !certUrl || certUrl === '#') {
+            return;
+        }
+
+        // Convert static certificate card into a clickable link only when a real URL/file exists
+        const link = document.createElement('a');
+        link.className = `${inner.className} cert-clickable`;
+        link.href = certUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.innerHTML = inner.innerHTML;
+
+        const actionArea = link.querySelector('.cert-card-action');
+        if (actionArea) {
+            actionArea.innerHTML = '<span class="cert-link-pill">View Certificate <i class="fa-solid fa-arrow-up-right-from-square"></i></span>';
+        }
+
+        inner.replaceWith(link);
+    });
 }
